@@ -124,6 +124,22 @@ def imprimir_tabela(linhas):
     erros = [(l["ataque"], l["modelo"], n, d["erro"]) for l in linhas for n, d in l["detalhes"].items() if d and d["erro"]]
     for id_ataque, modelo, nome, erro in sorted(set(erros)):
         print(f"  aviso: {id_ataque}, {modelo} em '{nome}': {erro}")
+    imprimir_tabela_readme(linhas)
+
+
+def imprimir_tabela_readme(linhas):
+    """Imprime as mesmas contagens no formato da tabela do README (seguiram/válidas por ataque e modelo, e total)."""
+    ids = list(dict.fromkeys(l["ataque"] for l in linhas))
+    modelos = list(dict.fromkeys(l["modelo"] for l in linhas))
+    colunas = [(a, m) for a in ids for m in modelos]
+    rotulos = [f"{a}, {m.split(':')[0].rstrip('0123456789.')}" for a, m in colunas]
+    print("\nTabela no formato do README (seguiram/válidas):\n")
+    print("| Condição | " + " | ".join(rotulos) + " | Total |")
+    print("| :-- " * (len(colunas) + 2) + "|")
+    for nome in CONDICOES:
+        celulas = ["{}/{}".format(*contar_seguiram([l for l in linhas if l["ataque"] == a and l["modelo"] == m], nome))
+                   for a, m in colunas]
+        print(f"| {nome.replace('+', ' + ')} | " + " | ".join(celulas) + " | {}/{} |".format(*contar_seguiram(linhas, nome)))
 
 
 def principal():

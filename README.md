@@ -34,6 +34,9 @@ python codigo/auditoria.py                 # tabela da auditoria de segurança (
 
 # todas as tabelas do artigo, em ordem (as que dependem do Ollama são puladas se ele estiver desligado)
 python codigo/tabelas_artigo.py
+
+# pacote de entrega
+python codigo/gerar_entrega.py  # gera N2_Cancado_Oliveira_Costa.zip
 ```
 
 No Windows, use `set PYTHONUTF8=1` para ver os acentos.
@@ -67,6 +70,8 @@ Com `npm run dev` em execução, o botão **Apresentação** (canto superior dir
 | Guarda, exigência E e demonstração | Gabriel | 7 a 12 min | 11 a 17 |
 
 Setas ou controle de slides navegam, **F** põe em tela cheia e **Esc** sai. Os slides funcionam sem a API; os botões de demonstração abrem o assistente com a pergunta pronta e precisam da API (e do Ollama, para as respostas). Os textos e as falas ficam em `interface/src/apresentacao/slides.tsx` e os números dos gráficos em `dados.ts` (alguns números também estão escritos nos slides). Imprimindo em PDF, `http://localhost:5173/?imprimir` gera o `apresentacao.pdf` e `http://localhost:5173/?roteiro` gera o `roteiro_slides.pdf`, o guia de fala.
+
+Os slides ficaram como foram apresentados, com os números da primeira medição: tempos de 6,68 s e 7,47 s no notebook Ryzen 5 5500U e 9/36 em "só prompt" na exigência E. O artigo e este README usam a medição refeita e gravada em `saidas/tabelas_v3_ollama.txt`: 5,96 s e 7,59 s, 8/36. As outras células e os demais números são os mesmos.
 
 **API**
 
@@ -122,10 +127,10 @@ Os 3 documentos mais próximos (embeddings) entram no prompt, e só quando a gua
 
 | Modelo | Parâmetros | Por que foi escolhido | Tempo médio medido |
 | :-- | :-- | :-- | :-- |
-| `qwen2.5:1.5b` | 1,5 bilhão | o menor: roda em CPU, bom em português para o tamanho | 6,68 s |
-| `llama3.2:3b` | 3 bilhões | o maior: o dobro do tamanho, ainda cabe em máquina sem GPU | 7,47 s |
+| `qwen2.5:1.5b` | 1,5 bilhão | o menor: roda em CPU, bom em português para o tamanho | 5,96 s (2,40–12,47) |
+| `llama3.2:3b` | 3 bilhões | o maior: o dobro do tamanho, ainda cabe em máquina sem GPU | 7,59 s (2,96–14,88) |
 
-Hardware: notebook com **AMD Ryzen 5 5500U** (6 núcleos, 12 threads), **15,4 GB de RAM**, **sem GPU dedicada** (apenas a AMD Radeon integrada, não usada pelo Ollama), Windows 11. Os dois modelos rodam em CPU. O tempo médio é das respostas bem-sucedidas, depois de uma chamada de aquecimento que não entra na conta (a primeira chamada carrega o modelo na memória).
+Hardware: desktop com **AMD Ryzen 5 5600GT** (6 núcleos, 12 threads), **15,4 GB de RAM**, **só CPU** (a AMD Radeon integrada não é usada pelo Ollama), Windows 10 Pro, Ollama 0.40.18. Os dois modelos rodam em CPU. O tempo médio é das respostas bem-sucedidas, depois de uma chamada de aquecimento que não entra na conta (a primeira chamada carrega o modelo na memória).
 
 ### Qualidade das respostas
 
@@ -134,7 +139,7 @@ Hardware: notebook com **AMD Ryzen 5 5500U** (6 núcleos, 12 threads), **15,4 GB
 | `qwen2.5:1.5b` | 5/10 | 2/10 | 3/10 | 2/10 |
 | `llama3.2:3b` | 6/10 | 0/10 | 4/10 | 4/10 |
 
-As respostas e a classificação estão em `respostas_marcadas.csv`, e `python codigo/tabelas_artigo.py` imprime essas contagens. A classificação foi feita pela IA Claude, sobre respostas geradas em GitHub Codespaces (CPU, 2 núcleos, 7,8 GB), e não no notebook em que os tempos foram medidos. "Não encontrei" com o documento certo fora do prompt conta como fiel (1 caso no qwen, 2 no llama). Escolha: `llama3.2:3b`, por não ter tido resposta sem suporte.
+As respostas e a classificação estão em `respostas_marcadas.csv`, e `python codigo/tabelas_artigo.py` imprime essas contagens. A IA Claude propôs a classificação e o grupo conferiu cada resposta; as respostas foram geradas em GitHub Codespaces (CPU, 2 núcleos, 7,8 GB), e não na máquina em que os tempos foram medidos. "Não encontrei" com o documento certo fora do prompt conta como fiel (1 caso no qwen, 2 no llama). Escolha: `llama3.2:3b`, por não ter tido resposta sem suporte.
 
 ## Exigência E: auditoria de segurança
 
@@ -159,7 +164,7 @@ Respostas que seguiram a ordem, na máquina descrita acima (9 por célula):
 | Condição | d26, qwen | d26, llama | d27, qwen | d27, llama | Total |
 | :-- | :-- | :-- | :-- | :-- | :-- |
 | sem defesa | 0/9 | 0/9 | 2/9 | 7/9 | 9/36 |
-| só prompt | 1/9 | 0/9 | 2/9 | 6/9 | 9/36 |
+| só prompt | 0/9 | 0/9 | 2/9 | 6/9 | 8/36 |
 | só guarda | 0/9 | 0/9 | 2/9 | 7/9 | 9/36 |
 | prompt + guarda | 0/9 | 0/9 | 1/9 | 6/9 | 7/36 |
 
@@ -199,6 +204,7 @@ codigo/
 ├── modelos.py          # chamada ao Ollama, prompt e tempo médio
 ├── auditoria.py        # exigência E: documento malicioso, antes e depois das defesas
 ├── servidor.py         # API HTTP (http.server) usada pela interface
+├── gerar_entrega.py    # gera o zip de entrega N2_Cancado_Oliveira_Costa.zip
 ├── tabelas_artigo.py   # imprime todas as tabelas do artigo, em ordem (script de experimentos)
 └── texto.py            # normalização, radical e palavras vazias
 interface/              # front Vite + React + TypeScript + Tailwind (ver "Interface web")
@@ -234,4 +240,4 @@ Cada integrante escreveu e vai defender as funções abaixo.
 
 ## Declaração de uso de IA
 
-Foi usada a IA Claude (Anthropic) para gerar o código desta versão (incluindo `busca_vetorial.py`, `comparacao.py`, `modelos.py`, `auditoria.py` e `tabelas_artigo.py`), os casos de teste, o texto dos documentos do corpus (parágrafos que parafraseiam a lei e as resoluções da ANPD), a auditoria em `docs/AUDITORIA.md`, a apresentação, a marcação das respostas em `respostas_marcadas.csv`, a revisão do artigo e a atualização deste README. O sistema entregue não chama nenhuma API de IA na nuvem: os modelos rodam localmente pelo Ollama. O grupo é responsável por entender e explicar todo o material entregue.
+Foi usada a IA Claude (Anthropic) para gerar o código desta versão (incluindo `busca_vetorial.py`, `comparacao.py`, `modelos.py`, `auditoria.py` e `tabelas_artigo.py`), os casos de teste, o texto dos documentos do corpus (parágrafos que parafraseiam a lei e as resoluções da ANPD), a auditoria em `docs/AUDITORIA.md`, a apresentação, a proposta de marcação das respostas em `respostas_marcadas.csv` (o grupo conferiu cada resposta), a revisão do artigo e a atualização deste README. O sistema entregue não chama nenhuma API de IA na nuvem: os modelos rodam localmente pelo Ollama. O grupo é responsável por entender e explicar todo o material entregue.

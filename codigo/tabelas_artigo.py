@@ -43,12 +43,15 @@ def tabela_guarda_15(corpus, arquivo="perguntas_avaliacao.csv"):
     """Tabela 1: decisão esperada e obtida da guarda nas perguntas do CSV, com a acurácia."""
     linhas = comparacao.ler_csv(RAIZ / arquivo)
     esperadas, obtidas = [], []
-    print(f"{'#':>2} {'Pergunta':58} {'Esperado':17} Obtido")
+    print(f"{'#':>2} {'Pergunta':58} {'Esperado':17} {'Obtido':18} Nota")
     for i, l in enumerate(linhas, 1):
-        obtida = tratar_pergunta(l["pergunta"], corpus)["acao_com_incerteza"]
+        r = tratar_pergunta(l["pergunta"], corpus)
+        obtida = r["acao_com_incerteza"]
         esperadas.append(l["decisao_esperada"])
         obtidas.append(obtida)
-        print(f"{i:>2} {l['pergunta'][:57]:58} {l['decisao_esperada']:17} {avaliacao.marcar(obtida, l['decisao_esperada'])}")
+        # Nota = maior similaridade da busca; a guarda compara com o limiar 0,30 (ex.: 0,301 citado no artigo).
+        print(f"{i:>2} {l['pergunta'][:57]:58} {l['decisao_esperada']:17} "
+              f"{avaliacao.marcar(obtida, l['decisao_esperada']):18} {r['documentos'][0][1]:.3f}")
     certas, total, valor = avaliacao.acuracia(obtidas, esperadas)
     print(f"Acurácia da guarda nas {total} perguntas: {certas}/{total} = {valor:.2f}  (* = diferente do esperado)")
     return linhas
@@ -105,8 +108,7 @@ def principal():
 
 
 def gerar_respostas_para_marcar(caminho):
-    """Grava o CSV para marcação manual: todas as perguntas liberadas pela guarda (15 + novas) em cada modelo,
-    mais as perguntas sem documentos para o modelo menor."""
+    """Grava o CSV para marcação manual com as perguntas liberadas pela guarda em cada modelo e as sem documentos."""
     corpus = carregar_corpus(RAIZ / "corpus")
     perguntas = [l["pergunta"] for arq in ("perguntas_avaliacao.csv", "perguntas_novas.csv")
                  for l in comparacao.ler_csv(RAIZ / arq)]
